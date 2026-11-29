@@ -92,6 +92,11 @@ endif
 CARGO_TARGET_DIR := $(CURDIR)/target/$(if $(CONFIG_USE_APK),apk,opkg)
 BIN := $(CARGO_TARGET_DIR)/$(RUST_TARGET)/release/mt5700d
 
+# OpenWrt 将 staging_dir/host/bin 放在 PATH 前面，可能覆盖 rustup 的 Rust 工具链。
+# 显式调用 CARGO_HOME/bin 下的 rustup 代理，避免 cargo/rustc 与目标标准库不匹配。
+RUSTUP_CARGO := $(if $(wildcard $(CARGO_HOME)/bin/cargo),$(CARGO_HOME)/bin/cargo,$(CARGO))
+RUSTUP_RUSTC := $(if $(wildcard $(CARGO_HOME)/bin/rustc),$(CARGO_HOME)/bin/rustc,rustc)
+
 .PHONY: all compile clean install
 
 all: compile
@@ -101,7 +106,7 @@ compile:
 	cd $(RUST_DIR) && \
 		CARGO_TARGET_DIR="$(CARGO_TARGET_DIR)" \
 		MT5700_VERSION="$(MT5700_VERSION)" \
-		$(CARGO) build $(CARGO_BUILD_STD_FLAGS) --release --target $(RUST_TARGET)
+		RUSTC="$(RUSTUP_RUSTC)" "$(RUSTUP_CARGO)" build $(CARGO_BUILD_STD_FLAGS) --release --target $(RUST_TARGET)
 	test -x "$(BIN)" || { echo "ERROR: cargo 未产出 $(BIN)"; exit 1; }
 	@echo "==> [mt5700] 后端二进制就绪: $(BIN)"
 
@@ -113,5 +118,5 @@ install: compile
 	chmod 0755 "$(DESTDIR)/usr/bin/mt5700d"
 
 clean:
-	cd $(RUST_DIR) && cargo clean 2>/dev/null || true
+	cd $(RUST_DIR) && RUSTC="$(RUSTUP_RUSTC)" "$(RUSTUP_CARGO)" clean 2>/dev/null || true
 	rm -rf "$(CARGO_TARGET_DIR)"
