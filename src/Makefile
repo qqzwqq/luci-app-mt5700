@@ -11,6 +11,10 @@
 
 RUST_DIR := rust
 
+# Allow the build workflow to pin the rustup-managed Cargo instead of an
+# OpenWrt staging_dir Cargo binary that may not have the target std installed.
+CARGO ?= cargo
+
 # ---- 版本号：与包版本单一来源 ----
 # 优先用顶层 Makefile 导出的 MT5700_VERSION（= PKG_VERSION）。直接在 src/ 下
 # 执行 `make compile` 时拿不到该变量（子 make 不继承未导出的变量），此时从
@@ -97,7 +101,7 @@ compile:
 	cd $(RUST_DIR) && \
 		CARGO_TARGET_DIR="$(CARGO_TARGET_DIR)" \
 		MT5700_VERSION="$(MT5700_VERSION)" \
-		cargo build $(CARGO_BUILD_STD_FLAGS) --release --target $(RUST_TARGET)
+		$(CARGO) build $(CARGO_BUILD_STD_FLAGS) --release --target $(RUST_TARGET)
 	test -x "$(BIN)" || { echo "ERROR: cargo 未产出 $(BIN)"; exit 1; }
 	@echo "==> [mt5700] 后端二进制就绪: $(BIN)"
 
