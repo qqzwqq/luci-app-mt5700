@@ -40,9 +40,11 @@ impl CacheRule {
 
 /// 可缓存指令表（静态分配，返回 `&'static` 切片供缓存零拷贝引用）。
 pub fn cache_rules() -> &'static [CacheRule] {
-    static RULES: [CacheRule; 23] = [
+    static RULES: [CacheRule; 24] = [
         // 信号
         CacheRule { command: "AT^HCSQ?", interval: Duration::from_secs(1), freshness: 2, active: 4 },
+        // SSB：与网络状态页及 QuickStart 独立卡片共享 15s 节流缓存
+        CacheRule { command: "AT^NRSSBID?", interval: Duration::from_secs(15), freshness: 2, active: 2 },
         CacheRule { command: "AT+CSQ?", interval: Duration::from_secs(1), freshness: 2, active: 4 },
         // 注册状态
         CacheRule { command: "AT+C5GREG?", interval: Duration::from_secs(2), freshness: 2, active: 4 },
@@ -92,7 +94,15 @@ mod tests {
     #[test]
     fn rule_count_matches_declaration() {
         // 数组长度是手写的，增删规则时最容易漏改这一处
-        assert_eq!(cache_rules().len(), 23);
+        assert_eq!(cache_rules().len(), 24);
+    }
+
+    #[test]
+    fn ssb_telemetry_uses_shared_fifteen_second_cache() {
+        let rule = cache_rules().iter().find(|r| r.key() == "AT^NRSSBID?").unwrap();
+        assert_eq!(rule.interval, Duration::from_secs(15));
+        assert_eq!(rule.freshness, 2);
+        assert_eq!(rule.active, 2);
     }
 
     #[test]
