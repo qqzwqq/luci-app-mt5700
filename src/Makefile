@@ -95,7 +95,11 @@ BIN := $(CARGO_TARGET_DIR)/$(RUST_TARGET)/release/mt5700d
 # OpenWrt 将 staging_dir/host/bin 放在 PATH 前面，可能覆盖 rustup 的 Rust 工具链。
 # 显式调用 CARGO_HOME/bin 下的 rustup 代理，避免 cargo/rustc 与目标标准库不匹配。
 RUSTUP_CARGO := $(if $(wildcard $(CARGO_HOME)/bin/cargo),$(CARGO_HOME)/bin/cargo,$(CARGO))
-RUSTUP_RUSTC := $(if $(wildcard $(CARGO_HOME)/bin/rustc),$(CARGO_HOME)/bin/rustc,$(if $(RUSTC),$(RUSTC),rustc))
+# Prefer the explicit compiler selected by the workflow (rustup which rustc).
+# A rustup proxy inside a custom CARGO_HOME can resolve a different sysroot after
+# OpenWrt changes the working directory; using the real toolchain binary keeps
+# rustc and the installed target standard library on the same sysroot.
+RUSTUP_RUSTC := $(if $(RUSTC),$(RUSTC),$(if $(wildcard $(CARGO_HOME)/bin/rustc),$(CARGO_HOME)/bin/rustc,rustc))
 
 .PHONY: all compile clean install
 
