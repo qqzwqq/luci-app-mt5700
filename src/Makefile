@@ -11,10 +11,6 @@
 
 RUST_DIR := rust
 
-# Allow the build workflow to pin the rustup-managed Cargo instead of an
-# OpenWrt staging_dir Cargo binary that may not have the target std installed.
-CARGO ?= cargo
-
 # ---- 版本号：与包版本单一来源 ----
 # 优先用顶层 Makefile 导出的 MT5700_VERSION（= PKG_VERSION）。直接在 src/ 下
 # 执行 `make compile` 时拿不到该变量（子 make 不继承未导出的变量），此时从
@@ -89,17 +85,13 @@ endif
 #
 # 注意：不能用 FROM_APK——OpenWrt 构建体系（含 24.10 分支与 feeds）里不存在这个
 # 变量，写它等于恒取 opkg 分支，隔离形同虚设。
-CARGO_TARGET_DIR := $(CURDIR)/target/$(if $(CONFIG_USE_APK),apk,opkg)
+# 落点放在 src/ 的**同级** target/，而不是 src/rust/target（cargo 默认）：
+# 构建时本文件在 $(PKG_BUILD_DIR)/src 下执行，同级即 $(PKG_BUILD_DIR)/target，
+# 任何「整份拷贝 src/」的动作（OpenWrt Build/Prepare、scripts/sdk-build.sh）
+# 都不会把它带进包源码树。此前它落在 src/ 内部，SDK 拷包后 buildroot 要对
+# 十几万个目标文件算包 hash，make 会长时间静默挂住而不是报错。
+CARGO_TARGET_DIR := $(CURDIR)/../target/$(if $(CONFIG_USE_APK),apk,opkg)
 BIN := $(CARGO_TARGET_DIR)/$(RUST_TARGET)/release/mt5700d
-
-# OpenWrt 将 staging_dir/host/bin 放在 PATH 前面，可能覆盖 rustup 的 Rust 工具链。
-# 显式调用 CARGO_HOME/bin 下的 rustup 代理，避免 cargo/rustc 与目标标准库不匹配。
-RUSTUP_CARGO := $(if $(wildcard $(CARGO_HOME)/bin/cargo),$(CARGO_HOME)/bin/cargo,$(CARGO))
-# Prefer the explicit compiler selected by the workflow (rustup which rustc).
-# A rustup proxy inside a custom CARGO_HOME can resolve a different sysroot after
-# OpenWrt changes the working directory; using the real toolchain binary keeps
-# rustc and the installed target standard library on the same sysroot.
-RUSTUP_RUSTC := $(if $(RUSTC),$(RUSTC),$(if $(wildcard $(CARGO_HOME)/bin/rustc),$(CARGO_HOME)/bin/rustc,rustc))
 
 .PHONY: all compile clean install
 
@@ -110,7 +102,7 @@ compile:
 	cd $(RUST_DIR) && \
 		CARGO_TARGET_DIR="$(CARGO_TARGET_DIR)" \
 		MT5700_VERSION="$(MT5700_VERSION)" \
-		RUSTC="$(RUSTUP_RUSTC)" "$(RUSTUP_CARGO)" build $(CARGO_BUILD_STD_FLAGS) --release --target $(RUST_TARGET)
+		cargo build --locked $(CARGO_BUILD_STD_FLAGS) --release --target $(RUST_TARGET)
 	test -x "$(BIN)" || { echo "ERROR: cargo 未产出 $(BIN)"; exit 1; }
 	@echo "==> [mt5700] 后端二进制就绪: $(BIN)"
 
@@ -122,5 +114,5 @@ install: compile
 	chmod 0755 "$(DESTDIR)/usr/bin/mt5700d"
 
 clean:
-	cd $(RUST_DIR) && RUSTC="$(RUSTUP_RUSTC)" "$(RUSTUP_CARGO)" clean 2>/dev/null || true
+	cd $(RUST_DIR) && cargo clean 2>/dev/null || true
 	rm -rf "$(CARGO_TARGET_DIR)"
