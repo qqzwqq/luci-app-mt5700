@@ -104,7 +104,7 @@ name: Checks
 
 on:
   push:
-    branches: [ 'main' ]
+    branches: [ 'main', 'sync-upstream-*' ]
   pull_request:
   workflow_dispatch:
 
