@@ -78,7 +78,7 @@
 
 - 不递增的后果是「代码已改、界面未变」：清理或调样式会被浏览器缓存整段吞掉，甚至与旧缓存拼出不存在的组合。
 - `MT5700_UI_VERSION` 会并入 `L.env.resource_version`，是**所有** `require` 的版本分量；它与 `PKG_VERSION` 脱节时，升级后用户仍会加载旧模块（曾落后 9 个版本）。
-- Fork 的 Hero 标题栏不创建看板娘头像，也不请求 `mascot.png`；`MT5700_CSS_VERSION` 仅用于样式表缓存失效。短信会话内的联系人头像属于独立功能，不受此约定影响。
+- `MT5700_CSS_VERSION` 同时用于 `mascot.png?v=`，递增会让看板娘图片重新拉取一次，属预期副作用。
 - `.mt5700-author-label` 目前是占位选择器（视图已不再渲染该节点）；清理它属于样式改动，须递增 `MT5700_CSS_VERSION` 并同步 `tests/usage-source-test.js` 的基线断言。
 
 ### 响应式配置弹窗交互规范（Right Drawer / Modal Bottom Sheet）
@@ -104,7 +104,7 @@
 
 - Fork 当前维护者署名标识为 `我是挖洋镐的`；上游原作者 LianXia233 的代码版权声明仍保留。
 - 现行文案为 `© 2026 我是挖洋镐的 · 开发与维护`，其后另有许可证标识 `GPL-3.0-only`。
-- 历史文案 `作者：LianXia233` 与 `LianXia233 · 开发与维护`（上游旧署名），现行文案见上条。
+- 历史文案 `作者：LianXia233`、`LianXia233 · 开发与维护`（上游原作者旧署名），仅用于历史追溯，不得回退到 fork 页脚。
 - 页面 `admin/modem/5g/config` 中的作者署名及其 GitHub 链接属于明确要求保留的项目元素。
 - 任何 UI 重构、样式优化、代码迁移、组件替换、模板重写或 AI 自动修改，都必须保留该署名及其链接。
 - 修改相关页面时，必须检查署名是否仍然存在、链接地址是否正确、桌面端与移动端是否正常显示。
@@ -190,7 +190,7 @@ node tests/dual-ui-mode-test.js
 
 ### 必须守住的不变量
 
-- **测试全绿**：改动 `src/rust/` 后在 `src/rust/` 下执行 `cargo test`，必须 0 失败（当前基线 377 项通过、2 项 ignored）。本 crate 是纯 bin target，`cargo test --lib` 会报 no library targets，不能用它替代全量 `cargo test`；新增逻辑要补单测，不得只靠手工验证。
+- **测试全绿**：改动 `src/rust/` 后在 `src/rust/` 下执行 `cargo test`，必须 0 失败（当前基线：Linux 606 项通过、2 项 ignored，总计 608；root 下 `atomic_write_preserves_target_on_permission_error` 需以非 root 复跑；Windows 535 项通过、2 项 ignored，Linux-only 模块按 `cfg` 不参与编译）。本 crate 是纯 bin target，`cargo test --lib` 会报 no library targets，不能用它替代全量 `cargo test`；新增逻辑要补单测，不得只靠手工验证。
 - **零告警**：`cargo clippy --all-targets -- -D warnings` 必须通过（生产段与测试段都是 0 warning）；CI 的 `rust-unit` job 已执行同一命令。确需压制某条告警，只允许针对具体规则、并在注释里写明理由；禁止用 `#![allow(...)]` 或整模块关闭告警。
 - **格式化**：仓库暂未启用 `cargo fmt --check` 门禁——现有代码的紧凑风格与 rustfmt 默认输出差异较大，直接接入会产生上万行纯格式 diff。新增/修改代码按周边风格书写；若决定启用，应先单独提交一次全量格式化，再接门禁。
 - **async 路径不得阻塞**：`async fn` 内禁止 `std::process::Command`、`std::fs::*`、`std::net::TcpStream`、`std::thread::sleep`、`ureq` 等同步/阻塞 API。确有无法异步化的同步依赖（例如 `uci` 命令行、`/sys` 读取、系统串口枚举）时，用 `tokio::task::spawn_blocking` 包住整段，并在注释里写「为什么必须同步」；不要为了「看起来异步」硬包一层却仍在原地轮询或自旋。
@@ -262,6 +262,22 @@ cd src/rust && cargo test
 - `src/rust/about.toml` 与 `src/rust/about.hbs` 负责生成逐项依赖许可证报告。发布工作流必须先执行 cargo-deny 的 `licenses`、`sources` 与 `bans` 检查，再生成 `RUST-DEPENDENCIES.md` 并将其注入 `root/usr/share/licenses/luci-app-mt5700/` 后编译 APK/IPK；正式包必须包含逐项 crate、版本、许可证及许可证文本。CI 的「第三方依赖许可证审计」job 必须执行 `cargo deny check licenses`、`cargo deny check sources` 与 `cargo deny check bans`，并将 cargo-about 生成的 crate、版本、许可证及许可证文本写入 GitHub Actions Summary。
 - 遇到许可证缺失、识别置信度不足、非 SPDX 表达式或许可证文件与元数据不一致时，先核对上游发布包；不得为了让 CI 通过而直接放宽阈值、扩大白名单或忽略整个 crate。
 - 自动化报告不替代人工审查。对外分发前，仍须核对上游版权声明、NOTICE、许可证全文及其要求的再分发义务。
+
+### rpcd ucode 插件（`root/usr/share/rpcd/ucode/mt5700.uc`）
+
+- 只允许 `require('fs')`、`require('uci')`、`require('ubus')`。RPC 必须经进程内 `ubus.call('mt5700d', method, args)`，禁止 `fs.popen`/`/bin/sh -c`/`nc`/`timeout`/`/tmp` 请求文件等外部进程桥；`auth_key` 由 ucode 从 `mt5700d.config.ubus_auth_key` 注入（仅用于后端 ubus 对象认证）。
+- **LuCI / rpcd 的唯一 RPC 传输是 ubus 对象 `mt5700d`**：不得恢复 8765 监听、`/proc/net/tcp` 端口预检或 `websocket_port`/`websocket_bind`/`websocket_allow_wan` 历史业务语义；旧 UCI 键只做无害兼容读取。`MT5700_TEST_RPC_PORT` 仅限 mock-modem e2e 测试开关，生产脚本/配置不得设置。
+- **外部 WebSocket RPC 是独立附加服务（默认关闭）**：仅由 `ws_rpc_enabled` / `ws_rpc_port`（默认 `6767`）/ `ws_rpc_scope`（`local` 默认 / `lan`）控制，实现位于 `src/rust/src/ws_rpc.rs`，握手鉴权使用独立的 `websocket_auth_key`（与 ubus 认证 `ubus_auth_key` 解耦，默认空字符串表示不校验）；`dispatch_ws_call` 不得经过 ubus `auth_key` 校验，且须剥离调用方传入的 `auth_key`。必须保持默认关闭、默认仅监听 `127.0.0.1`，且绑定/运行错误只记日志、不得影响 ubus 与 LuCI。二进制帧固定头（`msg_type` / `flags` / `rev`，10 字节大端）与 `Snapshot` / `Delta` / `Request` / `Response` 语义、有界队列背压与重同步行为属于对外协议，修改必须同步 `docs/ws-rpc-api.md`、`tests/ws-rpc-config-test.js` 与相关 Rust 测试；`ws_rpc` 不得复用 rpcd ucode 的 `nc`/临时文件桥。
+- UCI 读取走 `uci.cursor()`（`get`/`get_all`），sysfs 枚举走 `fs.lsdir`/`fs.readlink`/`fs.readfile`；不要恢复 `uci show` 文本解析或 shell 枚举。
+- `ucode-mod-ubus` / `ucode-mod-uci` 由 `luci-base` 传递依赖；不得在 Makefile 里重新引入 `netcat`/busybox `nc` 依赖。
+- 触及该文件必须过静态门禁，并在设备上执行 `ucode -c -s /usr/share/rpcd/ucode/mt5700.uc`（若设备 ucode 不支持 `-c`，至少 `ucode -s` 跑一次语法加载）。
+
+### 系统库（非 Cargo 依赖）
+
+- **当前不依赖任何 C 库。** UCI 由 `src/rust/src/system/uci.rs` 用纯 Rust 实现（语法、导出、增量文件、匿名段命名均对齐 libuci 的 `file.c` / `delta.c` / `list.c`），不链接 `libuci`，也不需要 `libclang`、CMake 或 SDK staging。
+- 不要为了省事重新引入 `libuci-sys` 或手写 `extern "C"` 绑定：前者在 bindgen 阶段遇匿名 union 必然 panic，后者会让 Windows 与 CI 无法执行 uci 单测。
+- 若将来确有必须使用的 C 系统库：只允许动态链接、禁止 vendor 后静态合并；必须先过许可证审计并确认 `LGPL-2.1-only` 之类的许可证与本项目 `GPL-3.0-only` 不冲突，且在 CI 上可构建、可测试。
+- **UCI 提交禁止 `rename` 替换配置文件。** `flock` 挂在 inode 上，与真实 `uci` / LuCI 并发时若换 inode，锁留在旧文件上、写入落到新文件，互斥失效并可能互相吞掉改动。`system::uci::commit` / `filter_delta` 一律用 `filesystem::write_in_place` / `truncate_in_place` 在锁保护的原 inode 上读写；增量文件截断到 0 而不是删除。改这块必须跑 `concurrent_commits_keep_both_changes` 与 `commit_preserves_file_mode` 两个单测。
 
 ### Node.js 测试依赖
 

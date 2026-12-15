@@ -15,9 +15,9 @@
  */
 
 // 注入新样式
-// 2.46.11 → 2.46.12：mt5700.css 补了日志级别/方向/来源徽章的 .at-dark 提亮并调整
-// --mt5700-text-muted 暗色值。uhttpd 对静态资源恒给 Last-Modified: 1970，样式表
-// 失效只能靠这个版本戳，不递增的话老用户升级后仍是「代码已改、界面未变」。
+// 2.46.11 → 2.46.12：常用命令改为 9 条 3×3 独占整行，卡片内边距与图标略放大。
+// uhttpd 对静态资源恒给 Last-Modified: 1970，样式表失效只能靠这个版本戳，
+// 不递增的话老用户升级后仍是「代码已改、界面未变」。
 var MT5700_CSS_VERSION = '2.46.12';
 // 全局视觉修订层：弹窗文字可见性 + 后端未就绪提示条。
 // 这两项是**插件级组件**，不属于某个页面；本模块被 12 个视图全部 require，
@@ -290,7 +290,7 @@ var Mt5700 = (function () {
 					if (typeof document === 'undefined' || !document.querySelectorAll) return;
 					var pages = document.querySelectorAll('.mt5700-page');
 					for (var i = 0; i < pages.length; i++) syncHero(pages[i]);
-});
+				});
 			}
 		} catch (e) { /* ignore */ }
 	}
@@ -639,8 +639,6 @@ var Mt5700 = (function () {
 		return svg;
 	};
 
-
-
 	/* ================= 四格动态信号图标 (cellular signal) =================
 	 *
 	 * 移植自 cellular-signal-preview.html：状态由 data-state 属性驱动，
@@ -785,7 +783,8 @@ var Mt5700 = (function () {
 		/* hero 按模式创建/移除；bindMode() 有单例守卫，多页不会重复注册事件 */
 		bindMode();
 		syncHero(node);
-return node;
+
+		return node;
 	};
 
 	/* ================= 卡片 ================= */
@@ -940,7 +939,17 @@ return node;
 		box.appendChild(actions);
 		mask.appendChild(box);
 		mask.addEventListener('click', function (e) {
-			if (e.target === mask && mask.parentNode) mask.parentNode.removeChild(mask);
+			if (e.target !== mask) return;
+			/* AGENTS 硬约束：点遮罩/弹窗外部绝不关闭（防误触丢配置），
+			 * 只做轻微抖动提示边界，参数与 config-drawer 的 nudge 一致。 */
+			if (typeof box.animate === 'function') {
+				box.animate([
+					{ transform: 'translateX(0)' },
+					{ transform: 'translateX(-4px)' },
+					{ transform: 'translateX(4px)' },
+					{ transform: 'translateX(0)' }
+				], { duration: 220, easing: 'ease-in-out' });
+			}
 		});
 		/* 唯一新增：标记当前模式，弹窗业务逻辑与调用接口完全不变 */
 		decorate(mask);
@@ -1073,7 +1082,8 @@ return node;
 						td = E('td');
 						td.appendChild(cell);
 					} else {
-						td = E('td', {}, cell || '—');
+						/* 0 是合法数值（如 CID 计数、字节数），不能被 || 吞成「—」 */
+						td = E('td', {}, (cell || cell === 0) ? cell : '—');
 					}
 					var lbl = labelOf(ci);
 					if (lbl) td.setAttribute('data-label', lbl);
