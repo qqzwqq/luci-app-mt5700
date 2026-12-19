@@ -6,8 +6,8 @@
 *12 个原生 LuCI 高性能视图 + Rust / Tokio 常驻高并发后端 · 单包融合交付*
 
 <p align="center">
-  <a href="https://github.com/LianXia233/luci-app-mt5700/releases"><img src="https://img.shields.io/badge/Release-v2.2.0-2563eb?style=flat-square&logo=github" alt="Latest Version" /></a>
-  <img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC%E6%80%BB%E6%95%B0-93%20Releases-16a34a?style=flat-square" alt="Total Versions" />
+  <a href="https://github.com/LianXia233/luci-app-mt5700/releases"><img src="https://img.shields.io/badge/Release-v2.2.1-2563eb?style=flat-square&logo=github" alt="Latest Version" /></a>
+  <img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC%E6%80%BB%E6%95%B0-94%20Releases-16a34a?style=flat-square" alt="Total Versions" />
   <img src="https://img.shields.io/badge/%E8%BF%AD%E4%BB%A3%E5%91%A8%E6%9C%9F-70%20Days-0891b2?style=flat-square" alt="Timespan" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--only-ea580c?style=flat-square" alt="License" /></a>
 </p>
@@ -17,14 +17,15 @@
 ---
 
 > [!TIP]
-> **最新正式版：[v2.2.0](https://github.com/LianXia233/luci-app-mt5700/releases/tag/v2.2.0)（2026-12-15）**
+> **最新正式版：[v2.2.1](https://github.com/LianXia233/luci-app-mt5700/releases/tag/v2.2.1)（2026-12-19）**
 >
-> **Rust 原生后端与外部 WebSocket RPC**：脚本与 RPC 核心全面迁移至 Rust/Tokio 常驻后端（rpcd ucode 进程内 ubus、无 TCP 8765 监听），新增可选的 `axum` 明文 WebSocket 服务（默认关闭，默认端口 6767，本机/局域网范围可选）与二进制 `Snapshot`/`Delta`/`rev` 状态同步；`ubus_auth_key` 与 `websocket_auth_key` 独立配置且支持随机生成；实机修复 USB 网卡识别与卸载后 rpcd 缓存问题。升级后请按 `Ctrl + F5` 强制刷新浏览器缓存。
+> **短信中心 UI 与移动端排版优化**：隐藏主题 fixed 底部操作条与悬浮工具条，解决桌面端输入框和发送键被压住的问题；手机端（≤600px）会话窗 `100vw` 满屏并适配安全区，重排顶栏徽章与返回/搜索图标，新增空态、存储占用条与夜间模式气泡对比度修复；`MT5700_CSS_VERSION` 2.46.12 → 2.46.13。升级后请按 `Ctrl + F5` 强制刷新浏览器缓存。
 
 ### 🧭 阶段速览与导航
 
 <div align="center">
 
+[🎨 v2.2.1 短信中心界面优化](#-v221--短信中心界面与移动端排版优化) &nbsp;•&nbsp;
 [🚀 v2.2 原生后端与外部 RPC](#-v22-原生后端与外部-rpc) &nbsp;•&nbsp;
 [🚀 v1.32 工程收口](#-v132-系列--工程化收口) &nbsp;•&nbsp;
 [🎨 v1.30–v1.31 双UI与审查](#-v130--v131--双-ui-模式与全量审查) &nbsp;•&nbsp;
@@ -48,6 +49,18 @@
 | `🔧 工程` | 基建运维 | 8 | CI/CD 流水线构建、权限门禁、自动化测试套件扩充 |
 | `⚡ 性能` | 性能调优 | 4 | 缓存机制、RPC 批量合并、减少非必要线程阻塞与耗时 |
 | `🛡️ 安全` | 安全加固 | 3 | 注入风险防御、高危操作分级确认、第三方依赖审计 |
+
+---
+
+## 🎨 v2.2.1 · 短信中心界面与移动端排版优化
+
+> [!NOTE]
+> v2.2.1 为界面维护版本：集中修订短信中心在桌面、平板与手机端的排版、空态展示与夜间模式可读性，协议与后端行为不变。以下按日期倒序排列。
+
+| 版本 | 发布日期 | 分类 | 主要改进与变更摘要 |
+| :--- | :---: | :--- | :--- |
+| v2.2.1 | 2026-12-19 | `🎨 界面` | **短信中心 UI 与移动端排版优化**：① 桌面+手机一律隐藏主题 fixed 的「重置 / 保存 / 保存并应用」操作条与右侧悬浮工具条（此前桌面上直接压住输入框与发送键，发送键被完全盖住），CSS `body:has()` 之外补 JS 兜底并在离开时恢复；② ≤600px 用 `100vw` 负边距越过主题 maincontent 留白让会话窗真正满屏，≤820px 去掉 `.mt5700-app` 外套内边距，输入区/底部按钮补 `safe-area-inset-bottom`；③ 会话顶栏重排：标题/通道/状态徽章可收缩省略，徽章改长短两套文案按屏宽切换（窄屏显示「优先模式 · Ns」），返回键与搜索图标改内联 SVG，修复 360–390px 下「短信」被挤成竖排、徽章与「刷新 / 批量删除」重叠；④ 新增短信页专用空态（圆形图标底 + 主副文案 + 「＋ 新建短信」主按钮）、存储占用细条、会话激活左指示条、解析失败预览预警色；⑤ 修复解析失败会话（号码为空）在未选中时被误高亮为当前会话、点开后标题仍显示「请选择联系人」的问题（改为按 `selectedKey` 判定）；⑥ 修复夜间模式发出气泡时间戳（深灰字压蓝底）读不清、发出气泡改为渐变蓝并提升时间/删除键对比度；`MT5700_CSS_VERSION` 2.46.12 → 2.46.13，同步 `usage-source-test.js` / `terminal-command-test.js` 基线，并修正 `sms-center-render.js` 的 `classList` 桩（此前 add/remove/toggle 改错对象） |
+| v2.2.1 | 2026-12-19 | `🎨 界面` `🔧 工程` | **版本号提升与发版**：版本 2.2.0 → 2.2.1（`Makefile` `PKG_VERSION`、`compat.js` `MT5700_UI_VERSION`、`Cargo.toml` / `Cargo.lock`、`README` / `CHANGELOG` 徽章、`docs/index.html` 下载矩阵与 `docs/assets/app.js` 轮播文案同步），`tests/usage-source-test.js` 版本戳断言同步；新增 `docs/release-notes/v2.2.1.md` 发版说明；推送 `v2.2.1` 标签触发 `build-openwrt.yml` 正式版云编译 |
 
 ---
 
