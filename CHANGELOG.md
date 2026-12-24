@@ -6,8 +6,8 @@
 *12 个原生 LuCI 高性能视图 + Rust / Tokio 常驻高并发后端 · 单包融合交付*
 
 <p align="center">
-  <a href="https://github.com/LianXia233/luci-app-mt5700/releases"><img src="https://img.shields.io/badge/Release-v2.4.0-2563eb?style=flat-square&logo=github" alt="Latest Version" /></a>
-  <img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC%E6%80%BB%E6%95%B0-94%20Releases-16a34a?style=flat-square" alt="Total Versions" />
+  <a href="https://github.com/LianXia233/luci-app-mt5700/releases"><img src="https://img.shields.io/badge/Release-v2.4.1-2563eb?style=flat-square&logo=github" alt="Latest Version" /></a>
+  <img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC%E6%80%BB%E6%95%B0-95%20Releases-16a34a?style=flat-square" alt="Total Versions" />
   <img src="https://img.shields.io/badge/%E8%BF%AD%E4%BB%A3%E5%91%A8%E6%9C%9F-70%20Days-0891b2?style=flat-square" alt="Timespan" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--only-ea580c?style=flat-square" alt="License" /></a>
 </p>
@@ -17,14 +17,15 @@
 ---
 
 > [!TIP]
-> **最新正式版：[v2.4.0](https://github.com/LianXia233/luci-app-mt5700/releases/tag/v2.4.0)（2026-12-23）**
+> **最新正式版：[v2.4.1](https://github.com/LianXia233/luci-app-mt5700/releases/tag/v2.4.1)（2026-12-24）**
 >
-> **外部 WebSocket 健康摘要与连接治理**：`/healthz` 免鉴权返回信号、频段/带宽、芯片温度、SIM 卡与注册状态等非敏感只读摘要；WS 新增 30s 协议心跳与 90s 静默连接回收、`?push=0` 纯 RPC 模式及运行中 `subscribe`/`unsubscribe` 开关，协议版本 `protocol` 保持 `1`。
+> **安全加固与稳定性补丁定版**：外部 WS 握手新增 `Origin` 可信来源白名单（同源端口或命中 `uhttpd` 监听端口，防 CSWSH 与 DNS 重绑定）、共享双栈接口 DNS 下发修复与单次原子提交、短信库容器解码溢出防护，以及配置抽屉标题与报错排版修复；协议版本 `protocol` 保持 `1`，向后兼容 v2.4.0 客户端。
 
 ### 🧭 阶段速览与导航
 
 <div align="center">
 
+[🛡️ v2.4.1 安全与稳定性补丁](#-v241--安全加固与稳定性补丁正式版) &nbsp;•&nbsp;
 [✨ v2.4.0 外部 WS 增强](#-v240--外部-websocket-健康摘要与连接治理) &nbsp;•&nbsp;
 [🌡️ v2.3.0 温度环形缓存共享](#-v230--芯片温度内存环形缓存共享) &nbsp;•&nbsp;
 [🎨 v2.2.1 短信中心界面优化](#-v221--短信中心界面与移动端排版优化) &nbsp;•&nbsp;
@@ -54,6 +55,19 @@
 
 ---
 
+## 🛡️ v2.4.1 · 安全加固与稳定性补丁（正式版）
+
+> [!NOTE]
+> v2.4.1 为正式版：把 v2.4.0 之后以「未发版补丁」形式合入 `main` 的安全与稳定性修复统一定版发布，`protocol` 仍为 `1`，对 v2.4.0 客户端与调用方完全向后兼容。手写发版说明见 `docs/release-notes/v2.4.1.md`。
+
+| 版本 | 发布日期 | 分类 | 主要改进与变更摘要 |
+| :--- | :---: | :--- | :--- |
+| v2.4.1 | 2026-12-24 | `🛡️ 安全` `🐛 修复` | **外部 WS 握手 Origin 可信来源白名单（CSWSH / DNS 重绑定防护定版）**：`/ws` 握手在令牌校验前先校验 `Origin`——要求 `http(s)` 且主机为 `localhost` 或 IP 字面量并与 `Host` 归一化一致（`localhost` 与回环等价），再要求 ① 同源端口（`Origin` 端口等于 `Host` 端口，未写端口时取 WS 实际监听端口，兼容反代）；或 ② `scheme + port` 命中启动时经 `spawn_blocking` 从 `uhttpd.main.listen_http`/`listen_https` 读出的监听端口（外加默认 `http:80`/`https:443`，严格按 http/https 配对）。拒绝 `Origin: null`、跨站网页、DNS 重绑定域名、同 IP 其它非 LuCI 端口（如 `http://127.0.0.1:3000`）与 `https://ip:80` 端口 scheme 混用，统一返回 HTTP `403`（不升级、不占 32 连接名额）；无 `Origin` 的非浏览器客户端（Node `ws` / Python `websockets`）用法不变。含 `origin_allowed`、`parse_listen_ports` 单测与跨端口 403 真实握手测试 |
+| v2.4.1 | 2026-12-24 | `🐛 修复` `⚡ 性能` | **DNS 下发/撤下定版**：① 修复共享双栈接口（`iface_v4` 与 `iface_v6` 配成同一接口、或同时落入 v4/v6 目标集）先写纯 IPv4 列表又被纯 IPv6 列表覆盖的问题——`has6=Some(true)` 合并下发 v4+v6，`has6=None` 保留既有 IPv6 并补齐 v4；② 新增 `iface_clear_v6_dns` 只移除 `dns` 列表中的 IPv6 字面量（用于 `has6=Some(false)` 与 `uplink::on_downlink`），不再误删同接口 IPv4 兜底 DNS 与 `peerdns=0`，并修复关闭 `dns_enable` 时报告被丢弃、`reload_config` 无法重载被清接口导致运行态旧 DNS 未撤下的问题（`apply_default_dns` 如实返回 `clear_default_dns` 报告）；③ 批量应用/撤下改为 staged 写入并去重目标，末尾统一单次 `uci.commit("network")`，消除逐接口多次写 `/etc/config/network` 闪存与中间态 |
+| v2.4.1 | 2026-12-24 | `🛡️ 安全` `🐛 修复` | **短信库容器解码溢出防护**：`sms_store` 容器解码由 `header_len + plain_len` 改为与 `buf.len() - header_len` 做减法比较，伪造 `plain_len: u32::MAX` 不再在 32 位目标上整数回绕并被当作合法长度，避免走到 GB 级 `Vec` 分配路径（发布档为 `panic = "abort"`，回绕即进程终止、短信库不可用）；新增 `u32::MAX` / `u32::MAX + 1` / 精确边界长度的回归测试 |
+| v2.4.1 | 2026-12-24 | `🎨 界面` `🐛 修复` | **配置抽屉标题与错误提示排版定版**：`config-drawer.js` 注入样式中 `h3` 与副标题 `p` 补 `padding-right:46px` 与断词，避开 `right:14px`、宽 34px 的绝对定位关闭按钮，修复长标题被 `×` 压住；底部按钮行加 `flex-wrap:wrap`，错误提示 `.mt5700-drawer-err` 改为 `flex:0 0 100%` 独占整行并用 `:empty{display:none}` 保证空态零占位，修复校验报错时错误文字挤压「取消 / 保存」按钮 |
+| v2.4.1 | 2026-12-24 | `🔧 工程` | **正式发版 `v2.4.1`**：`Makefile` 的 `PKG_VERSION`、`MT5700_UI_VERSION`、`src/rust/Cargo.toml` 与 `Cargo.lock` 统一升至 `2.4.1`，新增 `docs/release-notes/v2.4.1.md`、CHANGELOG 正式版提示与 Release 徽标、`README.md` Version 徽标、`docs/index.html` 版本徽标与 12 处下载链接、`docs/assets/app.js` 轮播文案；推送 `v2.4.1` 标签触发 `build-openwrt.yml` stable 云编译 |
+
 ## ✨ v2.4.0 · 外部 WebSocket 健康摘要与连接治理
 
 > [!NOTE]
@@ -61,6 +75,10 @@
 
 | 版本 | 发布日期 | 分类 | 主要改进与变更摘要 |
 | :--- | :---: | :--- | :--- |
+| v2.4.0 | 2026-12-24 | `🛡️ 安全` `🐛 修复` | **按 Codex P2 建议收紧 WS Origin 可信来源白名单（未发版补丁）**：修复此前 `origin_allowed` 只比主机、忽略 `Origin` 端口与 scheme 的缺陷——同 IP 上非 LuCI 端口的其它 Web 服务页面（如 `http://127.0.0.1:3000` 或 `http://192.168.1.1:9999`）仍可跨源连入。改为要求 Origin 与 `Host` 主机（`localhost`/回环等价、仅 IP 字面量）一致后，还须满足：① 同源端口（Origin 端口等于 `Host` 端口，未写端口时取 WS 实际监听端口，兼容反代）；或 ② `scheme + port` 命中启动时经 `spawn_blocking` 从 `uhttpd.main.listen_http`/`listen_https` 读出的端口列表（外加默认 `http:80`/`https:443`，严格按 http/https 配对），保留 LuCI 80 端口连 6767 WS 的预期端口差异，拒绝 `https://ip:80` 与任意非可信端口来源。补充 `parse_listen_ports` 与跨端口 403 真实握手测试，同步 `docs/ws-rpc-api.md`、`AGENTS.md` 与契约门禁 |
+| v2.4.0 | 2026-12-24 | `🎨 界面` `🐛 修复` | **配置抽屉标题与错误提示排版修复（未发版补丁）**：`config-drawer.js` 注入样式中 `h3`/副标题 `p` 补 `padding-right:46px` 与断词（避开 `right:14px`、宽 34px 的绝对定位关闭按钮，修复长标题被 `×` 压住）；底部按钮行加 `flex-wrap:wrap`，错误提示 `.mt5700-drawer-err` 改为 `flex:0 0 100%` 独占整行并用 `:empty{display:none}` 保证空态零占位，修复校验报错时错误文字在 flex 行内挤压「取消 / 保存」按钮；`tests/config-drawer-test.js` 新增对应静态契约断言 |
+| v2.4.0 | 2026-12-24 | `🐛 修复` `⚡ 性能` | **DNS 下发与撤下逻辑修复及单次原子提交（未发版补丁）**：① 修复共享双栈接口（如 `iface_v4` 与 `iface_v6` 配成同一接口、或同时落入 v4/v6 目标集）先写纯 IPv4 列表又被纯 IPv6 列表覆盖的问题，`has6=Some(true)` 合并下发 v4+v6，`has6=None` 保留既有 IPv6 并补齐 v4；② 新增 `iface_clear_v6_dns` 只移除 `dns` 列表中的 IPv6 字面量，用于无 IPv6 分支（`has6=Some(false)`）与 `uplink::on_downlink`，不再误删同接口 IPv4 兜底 DNS 与 `peerdns=0`（修复关闭 `dns_enable` 时报告被丢弃的问题：`apply_default_dns` 如实返回 `clear_default_dns` 报告，使 `reload_config` 能重载被清接口、真正撤下运行态旧 DNS）；③ 批量 DNS 应用/撤下拆分为 staged 写入并去重目标，末尾统一单次 `uci.commit("network")`，消除逐接口多次写 `/etc/config/network` 闪存与中间态。新增共享接口、混合列表 `on_downlink` 保留 v4 与关闭报告断言测试 |
+| v2.4.0 | 2026-12-24 | `🛡️ 安全` `🐛 修复` | **外部 WS 握手 CSWSH / DNS 重绑定防护（未发版补丁）**：`/ws` 握手在令牌校验前新增 `Origin` 检查（`origin_allowed`）——携带 `Origin` 的浏览器握手要求 `http(s)` 来源且主机为 `localhost` 或 IP 字面量并与 `Host` 归一化一致（`localhost` 与回环地址等价），拒绝 `Origin: null`、跨站网页与 DNS 重绑定域名并返回 HTTP `403`（不升级、不占连接名额）；无 `Origin` 的非浏览器客户端（Node `ws` / Python `websockets`）保持原有用法不变。补齐 `origin_allowed` 单测、跨站/重绑定 403 与本机放行握手集成测试，同步 `docs/ws-rpc-api.md` 与 `ws-rpc-config-test.js` 契约 |
 | v2.4.0 | 2026-12-23 | `✨ 新增` `🛡️ 安全` | **`/healthz` 模组只读摘要**：保留原有 `ok`/`service`/`protocol`/`rev` 四字段，新增顶层 `clients`（当前 WS 连接数）与 `modem`（`connected`、`signal` 信号、`network` 频段/下行频率/带宽与 CA `carriers` 多载波、`temperature_c` 芯片最高有效温度、`sim` 状态码与文案、`registration` 网络注册状态）；所有子字段恒在、无数据为 `null`，复用 `temp_ring::parse_chip_temp_max` 与前端同口径信号换算。严格脱敏：不输出号码、IP、IMEI/IMSI/ICCID、短信与原始小区标识；经 `StateSync::snapshot_with_rev` 单次读锁保证 `rev` 与数据一致，并按 10s 节流调用 `warm_health_cache` 只标记 6 个白名单只读缓存键活跃，绝不在请求线程下发 AT |
 | v2.4.0 | 2026-12-23 | `⚡ 性能` `✨ 新增` | **WS 心跳与订阅控制完善**：新增协议 Ping 心跳（30s，`HEARTBEAT_INTERVAL`）与 90s 静默连接回收（`HEARTBEAT_TIMEOUT`，以收到客户端任意帧刷新活跃时间，正常回 Pong 的客户端不受影响），自动释放半开连接占用的 32 连接名额；支持 `/ws?push=0`（兼容 `false`/`off`/`no`）纯 RPC 模式与连接级 `subscribe`/`unsubscribe` 方法（读循环同步处理，不占 16 信号量、不走 120s 超时；`subscribe` 先发全量 `FLAG_RESYNC` 快照再发应答）；显式 `resync` 入队快照后同步 `gate.mark_resynced(rev)` 清除冗余补发 |
 | v2.4.0 | 2026-12-23 | `🐛 修复` `🎨 界面` | **作用域告警修复与配置页体验**：修复 `WsRpcScope` 合法别名 `all`/`any`/`0.0.0.0` 被误打「非法已回落 local」`warn` 日志的问题（新增 `is_known_uci` 统一判定）；LuCI「RPC 服务」区块密钥旁新增「复制」按钮（`navigator.clipboard` 失败回退选区复制与提示）与随开关/范围/端口实时联动的连接示例提示；版本号升至 `2.4.0`（`PKG_VERSION`、`Cargo.toml`/`Cargo.lock`、`MT5700_UI_VERSION`），同步更新 `docs/ws-rpc-api.md` 与 Rust/Node 测试 |

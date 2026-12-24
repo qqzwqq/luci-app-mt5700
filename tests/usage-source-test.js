@@ -111,8 +111,8 @@ assert(viewCss.includes('border-radius: 4px !important') &&
 	'来源控件需为贴合文字的小方框，不设最小宽度');
 assert(skeletonJs.includes("MT5700_CSS_VERSION = '2.46.13'"),
 	'改 mt5700.css 必须递增 MT5700_CSS_VERSION');
-assert(compatJs.includes("MT5700_UI_VERSION = '2.4.0'") &&
-	makefile.includes('PKG_VERSION:=2.4.0'),
+assert(compatJs.includes("MT5700_UI_VERSION = '2.4.1'") &&
+	makefile.includes('PKG_VERSION:=2.4.1'),
 	'UI 版本戳必须与 PKG_VERSION 一致');
 
 /* 五、DNS 下发：按 WAN 区域 + 模组物理网口自动反查，不绑定接口名。
@@ -124,7 +124,9 @@ assert(networkRs.includes('pub fn dns_direct_ifaces'), 'Rust 缺少直接承载�
 assert(networkRs.includes('pub fn alias_ifaces_of'), 'Rust 缺少 IPv6 别名接口反查');
 assert(networkRs.includes('pub fn iface_in_wan_zone'), 'Rust 缺少 WAN 区域归属校验');
 assert(dnsRs.includes('network::dns_direct_ifaces'), 'DNS 下发目标未改用自动识别');
-assert(dnsRs.includes('iface_set_dns'), 'DNS 需仍写回接口 dns 列表');
+assert(dnsRs.includes('set_dns_staged') && dnsRs.includes('write_dns_list_staged')
+	&& dnsRs.includes('add_list(&format!("network.{iface}.dns")'),
+	'DNS 需仍写回接口 dns 列表');
 assert(networkRs.includes('pub fn direct_ifaces_for_device'),
 	'WAN 归属无结果时需能回落到纯物理网卡反查');
 assert(dnsRs.includes('alias_ifaces_of') && dnsRs.includes('iface_in_wan_zone'),
