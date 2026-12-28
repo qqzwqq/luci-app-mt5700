@@ -368,3 +368,10 @@ grep -rn 'SystemTime::now\|Utc::now\|Local::now' src/rust/src/*.rs | grep -v -E 
 ```
 
 改动 `parse.js` / `rpc.js` 的时间传递链后，确认 `server-time-test.js`、`usage-source-test.js`、`static-check.js` 全绿；后端另按第五章跑 `cargo test` 与 clippy。
+
+
+---
+
+## 八、上游同步与备份分支管理
+
+上游同步的完整操作流程、定制保护清单、测试要求及备份分支轮换规则统一维护在 [`docs/UPSTREAM-SYNC.md`](docs/UPSTREAM-SYNC.md)。每次同步 `LianXia233/luci-app-mt5700` 时必须先阅读并遵守该文档；尤其注意：同步前先创建并验证当前 `main` 的备份，新备份验证成功后删除旧的同前缀备份，最终只保留一个最近备份。若新备份未验证成功，必须保留旧备份并停止清理。本文作者署名保护规则仍具有最高优先级。
