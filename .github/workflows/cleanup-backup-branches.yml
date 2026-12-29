@@ -19,18 +19,22 @@ jobs:
     steps:
       - name: Verify completed sync and rotate backups
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
+          GH_TOKEN: \${{ github.token }}
+          REPO: \${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
           main=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
-          refs=$(gh api --paginate "repos/$REPO/git/matching-refs/heads/backup-main-" --jq '.[] | [.ref,.object.sha] | @tsv')
-          # Only explicitly recognized backup names are eligible.
-          backups=$(printf '%s\n' "$refs" | grep -E '^refs/heads/backup-main-(before-sync-|before-v2-migration-|after-v2-migration-|before-v2\.[0-9]+\.[0-9]+-)[0-9]{8}([_-][0-9]+)*[[:space:]]' || true)
-          keep=$(printf '%s\n' "$backups" | grep '^refs/heads/backup-main-before-sync-' | sort -r | head -n 1 || true)
+          refs=$(gh api --paginate "repos/$REPO/git/matching-refs/heads/backup" --jq '.[] | [.ref,.object.sha] | @tsv')
+          # Recognize the current slash-style backup name and legacy backup-main names.
+          backups=$(printf '%s\n' "$refs" | grep -E '^refs/heads/backup(/pre-sync-[0-9]{4}-[0-9]{2}-[0-9]{2}|-main-before-sync-[0-9]{8}([_-][0-9]+)*)[[:space:]]' || true)
+          # Prefer the current pre-sync naming scheme; fall back to the newest legacy sync backup.
+          keep=$(printf '%s\n' "$backups" | grep '^refs/heads/backup/pre-sync-' | sort -r | head -n 1 || true)
           if [[ -z "$keep" ]]; then
-            echo "No sync backup; nothing deleted."
+            keep=$(printf '%s\n' "$backups" | grep '^refs/heads/backup-main-before-sync-' | sort -r | head -n 1 || true)
+          fi
+          if [[ -z "$keep" ]]; then
+            echo "No recognized sync backup; nothing deleted."
             exit 0
           fi
           IFS=$'\t' read -r keep_ref keep_sha <<< "$keep"
@@ -56,12 +60,12 @@ jobs:
           while IFS=$'\t' read -r ref sha; do
             [[ -n "$ref" && "$ref" != "$keep_ref" ]] || continue
             [[ "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" == "$main" ]]
-            [[ "$(gh api "repos/$REPO/git/ref/${keep_ref#refs/}" --jq .object.sha)" == "$keep_sha" ]]
-            [[ "$(gh api "repos/$REPO/git/ref/${ref#refs/}" --jq .object.sha)" == "$sha" ]]
+            [[ "$(gh api "repos/$REPO/git/ref/$(printf '%s' "$keep_ref" | sed 's#^refs/##')" --jq .object.sha)" == "$keep_sha" ]]
+            [[ "$(gh api "repos/$REPO/git/ref/$(printf '%s' "$ref" | sed 's#^refs/##')" --jq .object.sha)" == "$sha" ]]
             # Do not delete a backup containing commits outside the retained history.
             status=$(gh api "repos/$REPO/compare/$sha...$keep_sha" --jq .status)
             [[ "$status" == identical || "$status" == ahead ]] || { echo "Retaining divergent backup: $ref"; continue; }
-            gh api --method DELETE "repos/$REPO/git/refs/${ref#refs/}"
+            gh api --method DELETE "repos/$REPO/git/refs/$(printf '%s' "$ref" | sed 's#^refs/##')"
             echo "Deleted $ref"
           done <<< "$backups"
           echo "Retained $keep_ref at $keep_sha"
