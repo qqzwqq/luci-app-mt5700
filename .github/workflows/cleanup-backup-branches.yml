@@ -1,8 +1,14 @@
 name: Cleanup sync backup branches
 
 on:
+  # Push remains useful for manual commits made with a user token.
   push:
     branches: [main]
+  # GITHUB_TOKEN pushes do not trigger another push workflow. Listen for the
+  # successful main-branch CI run instead, which also works after PR merges.
+  workflow_run:
+    workflows: ["Checks"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +20,17 @@ concurrency:
 
 jobs:
   cleanup:
-    if: github.repository == 'qqzwqq/luci-app-mt5700' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'qqzwqq/luci-app-mt5700' &&
+      (
+        github.ref == 'refs/heads/main' ||
+        (
+          github.event_name == 'workflow_run' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_branch == 'main' &&
+          github.event.workflow_run.conclusion == 'success'
+        )
+      )
     runs-on: ubuntu-latest
     steps:
       - name: Verify completed sync and rotate backups
