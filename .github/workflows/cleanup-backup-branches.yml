@@ -1,0 +1,67 @@
+name: Cleanup sync backup branches
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mt5700-backup-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.repository == 'qqzwqq/luci-app-mt5700' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify completed sync and rotate backups
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          main=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+          refs=$(gh api --paginate "repos/$REPO/git/matching-refs/heads/backup-main-" --jq '.[] | [.ref,.object.sha] | @tsv')
+          # Only explicitly recognized backup names are eligible.
+          backups=$(printf '%s\n' "$refs" | grep -E '^refs/heads/backup-main-(before-sync-|before-v2-migration-|after-v2-migration-|before-v2\.[0-9]+\.[0-9]+-)[0-9]{8}([_-][0-9]+)*[[:space:]]' || true)
+          keep=$(printf '%s\n' "$backups" | grep '^refs/heads/backup-main-before-sync-' | sort -r | head -n 1 || true)
+          if [[ -z "$keep" ]]; then
+            echo "No sync backup; nothing deleted."
+            exit 0
+          fi
+          IFS=$'\t' read -r keep_ref keep_sha <<< "$keep"
+          # Require a merged upstream PR whose merge commit has the backup as first parent.
+          prs=$(gh api --paginate "repos/$REPO/pulls?state=closed&base=main&per_page=100" --jq '.[] | select(.merged_at != null and .head.repo.full_name == "LianXia233/luci-app-mt5700" and .head.ref == "main") | .merge_commit_sha')
+          verified=false
+          while IFS= read -r merge; do
+            [[ -n "$merge" ]] || continue
+            parents=$(gh api "repos/$REPO/git/commits/$merge" --jq '.parents | map(.sha) | join(" ")')
+            read -r first second rest <<< "$parents"
+            if [[ "$first" == "$keep_sha" && -n "$second" ]]; then
+              status=$(gh api "repos/$REPO/compare/$merge...$main" --jq .status)
+              if [[ "$status" == identical || "$status" == ahead ]]; then
+                verified=true
+                break
+              fi
+            fi
+          done <<< "$prs"
+          if [[ "$verified" != true ]]; then
+            echo "Latest backup has no verified completed upstream merge; retaining all backups."
+            exit 0
+          fi
+          while IFS=$'\t' read -r ref sha; do
+            [[ -n "$ref" && "$ref" != "$keep_ref" ]] || continue
+            [[ "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" == "$main" ]]
+            [[ "$(gh api "repos/$REPO/git/ref/${keep_ref#refs/}" --jq .object.sha)" == "$keep_sha" ]]
+            [[ "$(gh api "repos/$REPO/git/ref/${ref#refs/}" --jq .object.sha)" == "$sha" ]]
+            # Do not delete a backup containing commits outside the retained history.
+            status=$(gh api "repos/$REPO/compare/$sha...$keep_sha" --jq .status)
+            [[ "$status" == identical || "$status" == ahead ]] || { echo "Retaining divergent backup: $ref"; continue; }
+            gh api --method DELETE "repos/$REPO/git/refs/${ref#refs/}"
+            echo "Deleted $ref"
+          done <<< "$backups"
+          echo "Retained $keep_ref at $keep_sha"
