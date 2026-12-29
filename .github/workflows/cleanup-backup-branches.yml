@@ -26,9 +26,7 @@ jobs:
           set -euo pipefail
           main=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
           refs=$(gh api --paginate "repos/$REPO/git/matching-refs/heads/backup" --jq '.[] | [.ref,.object.sha] | @tsv')
-          # Recognize the current slash-style backup name and legacy backup-main names.
           backups=$(printf '%s\n' "$refs" | grep -E '^refs/heads/backup(/pre-sync-[0-9]{4}-[0-9]{2}-[0-9]{2}|-main-before-sync-[0-9]{8}([_-][0-9]+)*)[[:space:]]' || true)
-          # Prefer the current pre-sync naming scheme; fall back to the newest legacy sync backup.
           keep=$(printf '%s\n' "$backups" | grep '^refs/heads/backup/pre-sync-' | sort -r | head -n 1 || true)
           if [[ -z "$keep" ]]; then
             keep=$(printf '%s\n' "$backups" | grep '^refs/heads/backup-main-before-sync-' | sort -r | head -n 1 || true)
@@ -38,7 +36,7 @@ jobs:
             exit 0
           fi
           IFS=$'\t' read -r keep_ref keep_sha <<< "$keep"
-          # Require a merged upstream PR whose merge commit has the backup as first parent.
+          # Verify that this retained backup is the first parent of the merged upstream PR.
           prs=$(gh api --paginate "repos/$REPO/pulls?state=closed&base=main&per_page=100" --jq '.[] | select(.merged_at != null and .head.repo.full_name == "LianXia233/luci-app-mt5700" and .head.ref == "main") | .merge_commit_sha')
           verified=false
           while IFS= read -r merge; do
@@ -62,7 +60,6 @@ jobs:
             [[ "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" == "$main" ]]
             [[ "$(gh api "repos/$REPO/git/ref/$(printf '%s' "$keep_ref" | sed 's#^refs/##')" --jq .object.sha)" == "$keep_sha" ]]
             [[ "$(gh api "repos/$REPO/git/ref/$(printf '%s' "$ref" | sed 's#^refs/##')" --jq .object.sha)" == "$sha" ]]
-            # Do not delete a backup containing commits outside the retained history.
             status=$(gh api "repos/$REPO/compare/$sha...$keep_sha" --jq .status)
             [[ "$status" == identical || "$status" == ahead ]] || { echo "Retaining divergent backup: $ref"; continue; }
             gh api --method DELETE "repos/$REPO/git/refs/$(printf '%s' "$ref" | sed 's#^refs/##')"
