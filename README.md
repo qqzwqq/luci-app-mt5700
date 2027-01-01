@@ -8,9 +8,9 @@
 
 **适用于 OpenWrt / ImmortalWrt 平台的 MT5700M 5G 模组全功能控制中心与常驻守护套件**
 
-[![Version](https://img.shields.io/badge/Version-v2.4.8-3b82f6?style=flat-square&logo=git&logoColor=white)](CHANGELOG.md) [![OpenWrt CI](https://img.shields.io/github/actions/workflow/status/LianXia233/luci-app-mt5700/build-openwrt.yml?event=push&label=Build%20OpenWrt&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/qqzwqq/luci-app-mt5700/actions/workflows/build-openwrt.yml) [![Static Checks](https://img.shields.io/github/actions/workflow/status/LianXia233/luci-app-mt5700/checks.yml?branch=main&label=Checks&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/qqzwqq/luci-app-mt5700/actions/workflows/checks.yml) [![License](https://img.shields.io/badge/License-GPL--3.0--only-blue?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
+[![Version](https://img.shields.io/badge/Version-v2.4.8-3b82f6?style=flat-square&logo=git&logoColor=white)](CHANGELOG.md) [![OpenWrt CI](https://img.shields.io/github/actions/workflow/status/qqzwqq/luci-app-mt5700/build-openwrt.yml?event=push&label=Build%20OpenWrt&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/qqzwqq/luci-app-mt5700/actions/workflows/build-openwrt.yml) [![Static Checks](https://img.shields.io/github/actions/workflow/status/qqzwqq/luci-app-mt5700/checks.yml?branch=main&label=Checks&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/qqzwqq/luci-app-mt5700/actions/workflows/checks.yml) [![License](https://img.shields.io/badge/License-GPL--3.0--only-blue?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
 [![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10%20%7C%2025.x-00C49F?style=flat-square&logo=openwrt&logoColor=white)](https://openwrt.org/) [![ImmortalWrt](https://img.shields.io/badge/ImmortalWrt-Compatible-f97316?style=flat-square)](https://immortalwrt.org/) [![Backend](https://img.shields.io/badge/Backend-Rust%20%7C%20Tokio-DEA584?style=flat-square&logo=rust&logoColor=white)](src/rust/) [![Architecture](https://img.shields.io/badge/Arch-x86__64%20%7C%20aarch64-8b5cf6?style=flat-square)](https://github.com/qqzwqq/luci-app-mt5700/releases)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0ea5e9?style=flat-square&logo=googlechrome&logoColor=white)](https://qqzwqq.github.io/luci-app-mt5700/) [![GitHub Stars](https://img.shields.io/github/stars/LianXia233/luci-app-mt5700?style=flat-square&logo=github)](https://github.com/qqzwqq/luci-app-mt5700/stargazers) [![主仓库](https://img.shields.io/badge/主仓库-GitHub-181717?style=flat-square&logo=github)](https://github.com/qqzwqq/luci-app-mt5700) [![镜像仓库](https://img.shields.io/badge/镜像仓库-CNB-2F54EB?style=flat-square)](https://cnb.cool/LianXia233/luci-app-mt5700)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0ea5e9?style=flat-square&logo=googlechrome&logoColor=white)](https://qqzwqq.github.io/luci-app-mt5700/) [![GitHub Stars](https://img.shields.io/github/stars/qqzwqq/luci-app-mt5700?style=flat-square&logo=github)](https://github.com/qqzwqq/luci-app-mt5700/stargazers) [![主仓库](https://img.shields.io/badge/主仓库-GitHub-181717?style=flat-square&logo=github)](https://github.com/qqzwqq/luci-app-mt5700) [![镜像仓库](https://img.shields.io/badge/镜像仓库-CNB-2F54EB?style=flat-square)](https://cnb.cool/LianXia233/luci-app-mt5700)
 
 <p align="center">
   <b>📦 单包融合交付</b>：集成 12 个原生 LuCI 现代化管理页面与高性能常驻后端 <code>/usr/bin/mt5700d</code><br>
@@ -29,7 +29,7 @@
 >
 > - **GitHub 是维护主仓库**：[qqzwqq/luci-app-mt5700](https://github.com/qqzwqq/luci-app-mt5700) —— Fork 的源码、Issue 追踪与 Release 发布均以此为准；
 > - **上游源码来源**：[LianXia233/luci-app-mt5700](https://github.com/LianXia233/luci-app-mt5700) —— 用于吸收上游更新与保留原作者版权；
-> - **CNB 是镜像仓库**：[cnb.cool/LianXia233/luci-app-mt5700](https://cnb.cool/LianXia233/luci-app-mt5700) —— 内容与主仓库保持同步，方便国内网络高速访问与固件包下载；
+> - **CNB 是上游镜像**：[cnb.cool/LianXia233/luci-app-mt5700](https://cnb.cool/LianXia233/luci-app-mt5700) —— 对应上游仓库的镜像入口，不代表 Fork 的发布仓库；
 > - **提 Issue / 提建议请优先使用 GitHub**（[Issues](https://github.com/qqzwqq/luci-app-mt5700/issues)）。
 
 > [!WARNING]
@@ -142,11 +142,11 @@
 | 安装包 | LuCI 前端 | 菜单入口 | 前端来源 |
 |:---|:---|:---|:---|
 | `luci-app-mt5700` | 标准原生界面（12 页） | 移动网络 → 5G 模组管理 | 本仓库 `htdocs/` |
-| `luci-app-mt5700deck` | Deck 响应式界面 | MT5700 控制台 | [`LianXia233/luci-app-mt5700deck`](https://github.com/qqzwqq/luci-app-mt5700deck) |
+| `luci-app-mt5700deck` | Deck 响应式界面 | MT5700 控制台 | [`LianXia233/luci-app-mt5700deck`](https://github.com/LianXia233/luci-app-mt5700deck) |
 
 两个包内嵌的后端逐字节相同：同一份 Rust 后端 `/usr/bin/mt5700d`，以及相同的 `/etc/init.d/mt5700d`、`/etc/uci-defaults/mt5700d`、hotplug 脚本、`/usr/share/rpcd/ucode/mt5700.uc` 与 `/etc/config/mt5700d`。**请只安装其中一个主包**（配各自的简体中文语言包）；两个都装会文件冲突，卸载其中一个也会带走共享的后端文件。
 
-前往 [GitHub Releases](https://github.com/qqzwqq/luci-app-mt5700/releases) 或 [CNB 镜像 Releases](https://cnb.cool/LianXia233/luci-app-mt5700/releases) 下载与架构匹配的安装包，建议先按 `SHA256SUMS` 校验：
+当前 v2.4.8 预编译包来自 [上游 v2.4.8 Release](https://github.com/LianXia233/luci-app-mt5700/releases/tag/v2.4.8)（含 CNB 上游镜像）；[Fork 自有 Releases](https://github.com/qqzwqq/luci-app-mt5700/releases) 用于查看本仓库已发布版本。下载与架构匹配的安装包后，建议先按 `SHA256SUMS` 校验：
 
 ```sh
 # 下载主包、语言包与 SHA256SUMS 到同一目录后
