@@ -11,7 +11,7 @@
   var APPEARANCE_KEY = 'mt5700_pages_appearance_v1';
   var REL_CACHE_KEY = 'mt5700_rel_assets_cache_v1';
   var REL_CACHE_TTL = 15 * 60 * 1000;
-  var REPO_API = 'https://api.github.com/repos/LianXia233/luci-app-mt5700';
+  var REPO_API = 'https://api.github.com/repos/qqzwqq/luci-app-mt5700';
   var ACG2_PREFIX = 'https://gh.acg2.mom/';
   var currentWp = 0;
   var currentChannel = 'direct';
@@ -26,14 +26,7 @@
     { src: 'topology.png', cat: 'arch', title: '系统全栈拓扑架构图', desc: 'LuCI 12 视图 ↔ rpcd/ucode ↔ Rust/Tokio ↔ MT5700M 模组' }
   ];
 
-  var MASCOT_LINES = [
-    '“薄荷正在守护您的 5G 链路哦，当前 RSRP -85 dBm，网络超顺畅~”',
-    '“检测到 5G n78 100MHz 载波已就绪，下行 256QAM 已激活！”',
-    '“7 通道芯片综合均温 51.9℃，全部处于健康安全区~”',
-    '“v2.4.8 依赖全量升级：后端 HTTP 迁移 ureq 3，扫码轮询连接池复用更省时省流啦！”',
-    '“AT 调试终端已升级为 9 条高频只读 + 46 条分组手册指令库啦~”',
-    '“支持 QQ 机器人扫码一键绑定，断网/短信告警直达手机！”'
-  ];
+
 
   var AT_RESPONSES = {
     'AT^HCSQ?': '^HCSQ: "NR",55,52,24,18\n\nOK',
@@ -317,20 +310,6 @@
     if (backTop) backTop.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: smoothBehavior() });
     });
-  }
-
-  /* 4. Mascot Poke */
-  function initMascot() {
-    var idx = 0;
-    function poke() {
-      idx = (idx + 1) % MASCOT_LINES.length;
-      var speech = $('mascotSpeech');
-      if (speech) speech.textContent = MASCOT_LINES[idx];
-    }
-    var avatar = $('mascotAvatarBtn');
-    var pokeBtn = $('mascotPokeBtn');
-    if (avatar) avatar.addEventListener('click', poke);
-    if (pokeBtn) pokeBtn.addEventListener('click', poke);
   }
 
   /* 5. Live Demo Console Tabs + Speed Chart + Temp Highlight + Scan + SMS + AT */
@@ -860,7 +839,6 @@
     initTheme();
     initWallpaperControls();
     initHeaderAndNav();
-    initMascot();
     initDemoTabs();
     initGallery();
     initInstallAndGlobal();
