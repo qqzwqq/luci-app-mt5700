@@ -34,7 +34,7 @@
 
 ## 一、仓库基本约定
 
-- **主仓库**：<https://github.com/LianXia233/luci-app-mt5700>（CNB 为镜像）。
+- **维护主体（Fork）**：<https://github.com/qqzwqq/luci-app-mt5700>；**上游更新来源**：<https://github.com/LianXia233/luci-app-mt5700>。CNB 如有镜像，仅作为镜像，不改变 Fork 的维护主体地位。
 - **许可证**：SPDX `GPL-3.0-only`（与 `README.md` 的声明一致），完整条款见根目录 `LICENSE`；页脚以纯文本标识展示，不得改成 `GPL-3.0-or-later` 或其他表达式。
 - **前端视图**：`htdocs/luci-static/resources/view/mt5700d/*.js`；公共 UI 与样式：`htdocs/luci-static/resources/mt5700d/mt5700.js`、`mt5700.css`。
 - **菜单与路由映射**：`root/usr/share/luci/menu.d/luci-app-mt5700.json`。
@@ -374,4 +374,4 @@ grep -rn 'SystemTime::now\|Utc::now\|Local::now' src/rust/src/*.rs | grep -v -E 
 
 ## 八、上游同步与备份分支管理
 
-上游同步的完整操作流程、定制保护清单、测试要求及备份分支轮换规则统一维护在 [`docs/UPSTREAM-SYNC.md`](docs/UPSTREAM-SYNC.md)。每次同步 `LianXia233/luci-app-mt5700` 时必须先阅读并遵守该文档；尤其注意：同步前先创建并验证当前 `main` 的备份；只有上游同步 PR 成功合并且合并关系验证通过后，才自动清理旧的同前缀备份，最终只保留一个最近备份。若新备份未验证成功或同步未完成，必须保留旧备份并停止清理。本文作者署名保护规则仍具有最高优先级。
+上游同步必须先阅读并逐项核对 [`docs/UPSTREAM-SYNC-CHECKLIST.md`](docs/UPSTREAM-SYNC-CHECKLIST.md)、[`docs/UPSTREAM-SYNC.md`](docs/UPSTREAM-SYNC.md) 和本文件。**固定顺序：创建同步前新备份 → 验证备份 SHA 与当前 `main` 完全一致 → 验证成功后清理旧的同前缀备份 → 审查上游差异 → 普通 Merge → 测试、CI、OpenWrt 构建和回归。** 备份验证失败时停止，保留所有旧备份。正式版构建、打 Tag、发布 Release 时不删除历史备份、不执行备份轮换。详细逐项要求以 `docs/UPSTREAM-SYNC-CHECKLIST.md` 为同步前操作清单；本文作者署名保护规则仍具有最高优先级。
