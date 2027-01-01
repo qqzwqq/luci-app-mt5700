@@ -1,8 +1,9 @@
 luci-app-mt5700 角色素材声明 / Artwork Notice
 ================================================
 
-本安装包内含以下角色形象素材，仅用于 LuCI 界面装饰。它们不属于项目代码，
+本安装包内含以下角色背景插画，仅用于 LuCI 界面装饰。它们不属于项目代码，
 不在 GPL-3.0-only 的授权范围内，也未取得权利人的书面许可。
+此前使用的《异环》薄荷头像已从仓库、文档展示和安装包中移除，不再分发。
 
 1) htdocs/luci-static/resources/mt5700d/bg/character-pc-light.webp
    htdocs/luci-static/resources/mt5700d/bg/character-mobile-light.webp
@@ -15,9 +16,6 @@ luci-app-mt5700 角色素材声明 / Artwork Notice
    《蔚蓝档案》（Blue Archive）角色 普拉娜（Plana）。
    权利标注：© NEXON Games Co., Ltd. & Yostar, Inc.
 
-3) htdocs/luci-static/resources/mt5700d/mascot.png
-   《异环》（NTE / Neverness to Everness）角色 薄荷（Mint）。
-   著作权归苏州幻塔网络科技有限公司（Hotta Studio）/ 完美世界游戏。
 
 上述背景图为二次创作插画，绘师署名与原始出处未在仓库内留存；角色身份按
 公开资料与画面特征识别，未经权利人确认。项目与上述权利人无隶属、合作、
