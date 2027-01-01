@@ -144,7 +144,7 @@ mascot.png                  b3b74e811f954d7126c161944348af6653a05136c3bb3f701802
 
 ## 5. 权利主张渠道
 
-如权利人认为本项目的使用超出合理范围，请通过 [GitHub Issues](https://github.com/LianXia233/luci-app-mt5700/issues) 提出，并附：
+如权利人认为本项目的使用超出合理范围，请通过 [GitHub Issues](https://github.com/qqzwqq/luci-app-mt5700/issues) 提出，并附：
 
 1. 权利证明（著作权登记、授权链或官方声明）；
 2. 具体文件路径与使用位置；
