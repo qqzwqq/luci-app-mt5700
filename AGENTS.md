@@ -42,7 +42,7 @@
 - **行尾强制 LF**：`.gitattributes` 已声明 `* text=auto eol=lf`，禁止提交 CRLF。
 - **更新日志同步**：任何进入 `main` 的功能 / 修复 / 样式 / 行为改动，必须同步更新 `CHANGELOG.md`（随改动提交，或在同版本定版提交前补齐），不得只改代码不写日志。
   - **更新日志豁免**（需维护者明确要求）：纯文案微调、署名文案变更、门禁脚本与规则文档（`checks.yml`、`tests/*-test.js`、本文件）自身的维护，若不发版、不提升包版本、不改变渲染结果与运行时行为，可不写 `CHANGELOG.md`；提交说明仍须写清改动与原因。此例外不适用于功能、修复、行为或视觉样式改动，也不免除发版时的版本一致性要求。
-- **角色素材归属**：`htdocs/luci-static/resources/mt5700d/bg/character-*.webp` 是《蔚蓝档案》（Blue Archive）角色「阿罗娜 / 彩奈」（浅色）与「普拉娜」（深色）的二次创作插画，与英雄区头像 `mascot.png`（《异环》薄荷）**不是同一作品、不是同一权利人**。逐文件指纹、识别依据与授权状态以 `THIRD-PARTY-NOTICES.md` 第 2 节为唯一事实源；改动素材或声明时须同步该文件、README 与文档站，不得再把背景图归到《异环》/ Hotta Studio 名下。
+- **角色素材归属与去头像**：`htdocs/luci-static/resources/mt5700d/bg/character-*.webp` 是《蔚蓝档案》（Blue Archive）角色「阿罗娜 / 彩奈」（浅色）与「普拉娜」（深色）的二次创作背景插画；此前使用的《异环》薄荷头像 `mascot.png` 已从 LuCI、README、在线文档站和仓库分发文件中移除，不得重新引入或仅用 CSS 隐藏。历史权属与指纹记录以 `THIRD-PARTY-NOTICES.md` 第 2 节为准；改动素材或声明时须同步该文件、README 与文档站。
   按维护者决定，素材保留在安装包内；包内必须同时安装 `root/usr/share/licenses/luci-app-mt5700/ARTWORK-NOTICE.txt`，不得只留图片不留声明。
 - **i18n 约定**：源语言为简体中文。共享组件文案由 `mt5700.js` 的 `trText()` 统一调用 LuCI `_()`（不要缩成 `tr`：`api.table` 的局部 `var tr` 会遮蔽同名函数）。`po/templates/luci-app-mt5700.pot` 与 `po/zh_Hans/luci-app-mt5700.po` 的 msgid 集合必须一致、无重复、zh_Hans 的 msgstr 非空，且 `menu.d` 的每个标题都已收录。新增语言在 `po/<lang>/` 下建同名文件，不改视图；改动 po、菜单标题或共享组件后执行 `node tests/i18n-test.js`。
 - **发版版本一致性 + 文档徽标同步**：提升版本号（打 `v*` 标签出正式版）时，以下引用必须与新 `PKG_VERSION` 一致，缺一不可：  
@@ -86,7 +86,7 @@
 
 - 不递增的后果是「代码已改、界面未变」：清理或调样式会被浏览器缓存整段吞掉，甚至与旧缓存拼出不存在的组合。
 - `MT5700_UI_VERSION` 会并入 `L.env.resource_version`，是**所有** `require` 的版本分量；它与 `PKG_VERSION` 脱节时，升级后用户仍会加载旧模块（曾落后 9 个版本）。
-- `MT5700_CSS_VERSION` 同时用于 `mascot.png?v=`，递增会让看板娘图片重新拉取一次，属预期副作用。
+- `MT5700_CSS_VERSION` 只用于插件样式资源缓存失效；项目不再加载 `mascot.png` 头像资源。
 - `.mt5700-author-label` 目前是占位选择器（视图已不再渲染该节点）；清理它属于样式改动，须递增 `MT5700_CSS_VERSION` 并同步 `tests/usage-source-test.js` 的基线断言。
 
 ### 响应式配置弹窗交互规范（Right Drawer / Modal Bottom Sheet）
@@ -113,7 +113,7 @@
 - Fork 当前维护者署名标识为 `我是挖洋镐的`；上游原作者 LianXia233 的代码版权声明仍保留。
 - 现行文案为 `© 2026 我是挖洋镐的 · 开发与维护`，其后另有许可证标识 `GPL-3.0-only`。
 - 历史文案 `作者：LianXia233`、`LianXia233 · 开发与维护`（上游原作者旧署名），仅用于历史追溯，不得回退到 fork 页脚。
-- 页面 `admin/modem/5g/config` 中的作者署名及其 GitHub 链接属于明确要求保留的项目元素。
+- 页面 `admin/modem/5g/config`、README 与在线文档站页脚中的维护者署名及其 GitHub 链接属于明确要求保留的项目元素。
 - 任何 UI 重构、样式优化、代码迁移、组件替换、模板重写或 AI 自动修改，都必须保留该署名及其链接。
 - 修改相关页面时，必须检查署名是否仍然存在、链接地址是否正确、桌面端与移动端是否正常显示。
 - 除非项目维护者明确授权删除或修改署名，否则不得主动删除、隐藏、替换或破坏该署名。
@@ -128,7 +128,7 @@
 | **署名 DOM** | `htdocs/luci-static/resources/view/mt5700d/service.js` | 渲染函数末尾追加 `.mt5700-author`，追加在底部操作栏之后；容器内为 1 个主链接 + 1 个许可证 span |
 | **许可证标识** | 同上 | `.mt5700-author-license` 纯文本 `GPL-3.0-only`，复用容器排版，不新增 CSS 规则 |
 | **署名样式** | `htdocs/luci-static/resources/mt5700d/mt5700.css` | 文件末尾「作者署名」小节，仅引用既有主题变量 |
-| **静态校验** | `tests/author-attribution-test.js` | 以 `AUTHOR_TEXT` 常量为准，含旧标签防回退、文档一致性与链接/样式回归检查 |
+| **静态校验** | `tests/author-attribution-test.js` | 以 `AUTHOR_TEXT` 常量为准，覆盖 LuCI 页脚、README 与在线文档站的署名、链接和许可证一致性 |
 
 署名文案固定为 `© 2026 我是挖洋镐的 · 开发与维护`，许可证标识固定为 `GPL-3.0-only`，链接固定指向 `https://github.com/qqzwqq/luci-app-mt5700`，并使用 `target="_blank"` + `rel="noopener noreferrer"`。容器 `.mt5700-author` 内为单个链接节点，不再渲染旧前缀标签；`mt5700.css` 的 `.mt5700-author-label` 选择器保留为占位，不产生任何渲染效果。
 
