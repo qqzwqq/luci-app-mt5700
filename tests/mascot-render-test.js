@@ -13,7 +13,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const exists = (p) => fs.existsSync(path.join(root, p));
 
 const js = read('htdocs/luci-static/resources/mt5700d/mt5700.js');
-assert.doesNotMatch(js, /syncMascots|api\.mascot|mt-mascot-(?:speech-wrap|avatar|img)|mascot\.png|mt5700-hero-art/,
+assert.doesNotMatch(js, /syncMascots|api\.mascot|mt-mascot-(?:speech-wrap|avatar|img)|mascot|看板娘|mt5700-hero-art/,
 	'LuCI 页面不得包含看板娘创建、同步或头像资源引用');
 assert.match(js, /function buildHero\(args\)/, '必须保留 Hero 标题卡构建函数');
 assert.match(js, /mt5700-hero-title/, '必须保留 Hero 标题');
