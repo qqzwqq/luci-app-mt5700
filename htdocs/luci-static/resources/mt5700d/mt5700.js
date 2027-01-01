@@ -143,7 +143,7 @@ if (window.AtTheme) window.AtTheme.injectCss('/luci-static/resources/mt5700d/md3
 		applyChars();
 	}
 
-	/* 极简模式判定：背景层与看板娘都靠它决定是否真正卸载 */
+	/* 极简模式判定：背景层依据此状态执行真卸载 */
 	function isMinimal() {
 		try {
 			return !!(window.AtUimode && typeof window.AtUimode.current === 'function'
