@@ -1,8 +1,8 @@
 'use strict';
 /**
- * 作者署名回归检查（服务配置页 admin/modem/5g/config）
+ * 作者署名回归检查（LuCI、README 与在线文档站）
  *
- * 保护对象：页脚署名「© 2026 LianXia233 · 开发与维护」、许可证标识
+ * 保护对象：维护者署名「© 2026 我是挖洋镐的 · 开发与维护」、许可证标识
  * 「GPL-3.0-only」及其指向主仓库的链接。见 AGENTS.md「作者署名保护规则」。
  *
  * 覆盖：
@@ -28,6 +28,8 @@ const SERVICE_VIEW = path.join(viewDir, 'service.js');
 const CSS = path.join(libDir, 'mt5700.css');
 const AGENTS = path.join(root, 'AGENTS.md');
 const WORKFLOW = path.join(root, '.github', 'workflows', 'checks.yml');
+const README = path.join(root, 'README.md');
+const DOCS = path.join(root, 'docs', 'index.html');
 
 /* 文案单一事实源：授权调整时先改这里，再按 AGENTS.md 联动清单同步另外三处。 */
 const AUTHOR_NAME = '我是挖洋镐的';
@@ -164,7 +166,23 @@ check('四处 SPDX 一致（DOM / 门禁常量 / AGENTS.md / checks.yml）',
 	agents.indexOf(AUTHOR_LICENSE) > 0 &&
 	workflow.indexOf(AUTHOR_LICENSE) > 0);
 
-/* ---------- 5) 行尾 ---------- */
+/* ---------- 5) README 与在线文档站：Fork 维护者署名 ---------- */
+const readme = read(README);
+const docs = read(DOCS);
+check('README: 包含 Fork 维护者署名', readme.indexOf(AUTHOR_TEXT) > 0);
+check('README: 维护仓库链接指向 Fork', readme.indexOf('[维护仓库](' + AUTHOR_URL + ')') > 0);
+check('README: 说明 v2.4.8 预编译包来自上游', readme.indexOf('上游 v2.4.8 Release') > 0);
+check('README: 保留上游原作者代码版权', readme.indexOf('Copyright (C) 2026 LianXia233') > 0);
+check('README: 不以 LianXia233 作为 Fork 维护者署名',
+	readme.indexOf('LianXia233 · 开发与维护') < 0);
+check('文档站: 页脚包含 Fork 维护者署名', docs.indexOf(AUTHOR_TEXT) > 0);
+check('文档站: 页脚链接指向 Fork', docs.indexOf('class="footer-author" href="' + AUTHOR_URL + '"') > 0);
+check('文档站: 保留 GPL-3.0-only', docs.indexOf(AUTHOR_LICENSE) > 0);
+check('文档站: 明确保留上游源码入口', docs.indexOf('https://github.com/LianXia233/luci-app-mt5700') > 0);
+check('文档站: 不再显示上游原作者为 Fork 维护者',
+	docs.indexOf('LianXia233 · 开发与维护') < 0);
+
+/* ---------- 6) 行尾 ---------- */
 check('service.js: LF 行尾', view.indexOf('\r\n') < 0);
 check('mt5700.css: LF 行尾', css.indexOf('\r\n') < 0);
 check('AGENTS.md: LF 行尾', agents.indexOf('\r\n') < 0);

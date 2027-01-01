@@ -103,12 +103,14 @@ assert.match(artworkNotice, /character-mobile-dark\.webp/,
   'packaged artwork notice must list character-mobile-dark.webp');
 assert.match(artworkNotice, /character-mobile-light\.webp/,
   'packaged artwork notice must list character-mobile-light.webp');
-assert.match(artworkNotice, /mascot\.png/,
-  'packaged artwork notice must list mascot.png');
+assert.doesNotMatch(artworkNotice, /(?:htdocs|docs)\/[^\n]*mascot\.png/,
+  'the removed mascot avatar must not be listed as packaged artwork');
+assert.match(artworkNotice, /薄荷头像已从仓库、文档展示和安装包中移除/,
+  'packaged artwork notice must record the mascot removal');
 assert.match(artworkNotice, /NEXON Games Co\., Ltd\. & Yostar, Inc\./,
-  'packaged artwork notice must identify the Blue Archive rights holders');
-assert.match(artworkNotice, /苏州幻塔网络科技有限公司/,
-  'packaged artwork notice must identify the NTE rights holder');
+  'packaged artwork notice must identify the retained Blue Archive background rights holders');
+assert.doesNotMatch(artworkNotice, /苏州幻塔网络科技有限公司/,
+  'packaged artwork notice must not claim the removed NTE avatar is still shipped');
 assert.match(artworkNotice, /不在 GPL-3\.0-only 的授权范围内/,
   'packaged artwork notice must state that artwork is outside the project license');
 assert.match(artworkNotice, /未取得权利人的书面许可/,
