@@ -23,6 +23,12 @@
 >
 > [下载安装包（标准 / Deck 双前端）](https://github.com/LianXia233/luci-app-mt5700/releases/tag/v2.4.8) · [阅读详细发布说明](docs/release-notes/v2.4.8.md) · [跳转至 v2.4.8 完整变更](#v2-4-8)
 
+## 🧹 Fork 品牌与文档展示清理（2027-01-02）
+
+- 移除 README 与在线文档站中的《异环》薄荷头像、交互和相关样式，并删除不再使用的头像文件；LuCI 与项目展示层统一执行无头像设计。
+- README 与在线文档站页脚统一展示 Fork 维护者署名，保留 `GPL-3.0-only` 及 LianXia233 原作者代码版权/上游来源信息。
+- 保留四张 PC / 移动端角色背景图与两张 triangle-grid 背景素材；同步修订第三方素材声明与回归测试。
+
 <a id="recent-overview"></a>
 ## 🧭 版本导航
 
