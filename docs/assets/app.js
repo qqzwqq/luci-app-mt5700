@@ -11,7 +11,7 @@
   var APPEARANCE_KEY = 'mt5700_pages_appearance_v1';
   var REL_CACHE_KEY = 'mt5700_rel_assets_cache_v1';
   var REL_CACHE_TTL = 15 * 60 * 1000;
-  var REPO_API = 'https://api.github.com/repos/qqzwqq/luci-app-mt5700';
+  var REPO_API = 'https://api.github.com/repos/LianXia233/luci-app-mt5700';
   var ACG2_PREFIX = 'https://gh.acg2.mom/';
   var currentWp = 0;
   var currentChannel = 'direct';
