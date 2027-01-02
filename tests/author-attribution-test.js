@@ -171,7 +171,7 @@ const readme = read(README);
 const docs = read(DOCS);
 check('README: 包含 Fork 维护者署名', readme.indexOf(AUTHOR_TEXT) > 0);
 check('README: 维护仓库链接指向 Fork', readme.indexOf('[维护仓库](' + AUTHOR_URL + ')') > 0);
-check('README: 说明 v2.4.8 预编译包来自上游', readme.indexOf('上游 v2.4.8 Release') > 0);
+check('README: 说明 v2.4.9 预编译包来自上游', readme.indexOf('上游 v2.4.9 Release') > 0);
 check('README: 保留上游原作者代码版权', readme.indexOf('Copyright (C) 2026 LianXia233') > 0);
 check('README: 不以 LianXia233 作为 Fork 维护者署名',
 	readme.indexOf('LianXia233 · 开发与维护') < 0);
