@@ -11,7 +11,7 @@
   var APPEARANCE_KEY = 'mt5700_pages_appearance_v1';
   var REL_CACHE_KEY = 'mt5700_rel_assets_cache_v1';
   var REL_CACHE_TTL = 15 * 60 * 1000;
-  // v2.4.8 package assets and release metadata remain on upstream until the Fork publishes its own build.\n  var REPO_API = 'https://api.github.com/repos/LianXia233/luci-app-mt5700';
+  // v2.4.9 package assets and release metadata remain on upstream until the Fork publishes its own build.\n  var REPO_API = 'https://api.github.com/repos/LianXia233/luci-app-mt5700';
   var ACG2_PREFIX = 'https://gh.acg2.mom/';
   var currentWp = 0;
   var currentChannel = 'direct';
@@ -757,7 +757,7 @@
   }
 
   function buildReleaseExtras(data) {
-    var tag = String(data.tag_name || 'v2.4.8');
+    var tag = String(data.tag_name || 'v2.4.9');
     var assets = Array.isArray(data.assets) ? data.assets : [];
     document.querySelectorAll('.rel-card[data-arch]').forEach(function (card) {
       var arch = card.getAttribute('data-arch');
@@ -800,8 +800,8 @@
     });
 
     var tagEl = $('latestReleaseTag');
-    var tag = tagEl ? tagEl.textContent.trim() : 'v2.4.8';
-    if (!/^v\d+\.\d+\.\d+$/.test(tag)) tag = 'v2.4.8';
+    var tag = tagEl ? tagEl.textContent.trim() : 'v2.4.9';
+    if (!/^v\d+\.\d+\.\d+$/.test(tag)) tag = 'v2.4.9';
     var statusEl = $('releaseAssetsStatus');
 
     try {
