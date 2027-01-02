@@ -8,7 +8,7 @@
 
 **适用于 OpenWrt / ImmortalWrt 平台的 MT5700M 5G 模组全功能控制中心与常驻守护套件**
 
-[![Version](https://img.shields.io/badge/Version-v2.4.8-3b82f6?style=flat-square&logo=git&logoColor=white)](CHANGELOG.md) [![OpenWrt CI](https://img.shields.io/github/actions/workflow/status/qqzwqq/luci-app-mt5700/build-openwrt.yml?event=push&label=Build%20OpenWrt&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/qqzwqq/luci-app-mt5700/actions/workflows/build-openwrt.yml) [![Static Checks](https://img.shields.io/github/actions/workflow/status/qqzwqq/luci-app-mt5700/checks.yml?branch=main&label=Checks&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/qqzwqq/luci-app-mt5700/actions/workflows/checks.yml) [![License](https://img.shields.io/badge/License-GPL--3.0--only-blue?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
+[![Version](https://img.shields.io/badge/Version-v2.4.9-3b82f6?style=flat-square&logo=git&logoColor=white)](CHANGELOG.md) [![OpenWrt CI](https://img.shields.io/github/actions/workflow/status/qqzwqq/luci-app-mt5700/build-openwrt.yml?event=push&label=Build%20OpenWrt&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/qqzwqq/luci-app-mt5700/actions/workflows/build-openwrt.yml) [![Static Checks](https://img.shields.io/github/actions/workflow/status/qqzwqq/luci-app-mt5700/checks.yml?branch=main&label=Checks&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/qqzwqq/luci-app-mt5700/actions/workflows/checks.yml) [![License](https://img.shields.io/badge/License-GPL--3.0--only-blue?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
 [![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10%20%7C%2025.x-00C49F?style=flat-square&logo=openwrt&logoColor=white)](https://openwrt.org/) [![ImmortalWrt](https://img.shields.io/badge/ImmortalWrt-Compatible-f97316?style=flat-square)](https://immortalwrt.org/) [![Backend](https://img.shields.io/badge/Backend-Rust%20%7C%20Tokio-DEA584?style=flat-square&logo=rust&logoColor=white)](src/rust/) [![Architecture](https://img.shields.io/badge/Arch-x86__64%20%7C%20aarch64-8b5cf6?style=flat-square)](https://github.com/qqzwqq/luci-app-mt5700/releases)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0ea5e9?style=flat-square&logo=googlechrome&logoColor=white)](https://qqzwqq.github.io/luci-app-mt5700/) [![GitHub Stars](https://img.shields.io/github/stars/qqzwqq/luci-app-mt5700?style=flat-square&logo=github)](https://github.com/qqzwqq/luci-app-mt5700/stargazers) [![主仓库](https://img.shields.io/badge/主仓库-GitHub-181717?style=flat-square&logo=github)](https://github.com/qqzwqq/luci-app-mt5700) [![上游镜像](https://img.shields.io/badge/上游镜像-CNB-2F54EB?style=flat-square)](https://cnb.cool/LianXia233/luci-app-mt5700)
 
@@ -64,7 +64,7 @@
 | [短信链路与 AT 协议参考](docs/sms-at-protocol.md) | 3GPP PDU 编解码细节、三条短信链路的 AT 序列、超时预算与真实报文核对 |
 | [外部 WebSocket RPC API](docs/ws-rpc-api.md) | 独立 `axum` WebSocket 服务配置、二进制状态同步帧（`Snapshot`/`Delta`/`rev`）与客户端接入示例 |
 | [双前端形态与页面清点](docs/dual-ui-mode-inventory.md) | 标准前端与 Deck 前端的路由、菜单及共享模块对照清单 |
-| [当前版本发布说明 v2.4.8](docs/release-notes/v2.4.8.md) | 最近一次正式版的全量依赖升级与 HTTP 客户端迁移（ureq 3）明细（更多版本见 `docs/release-notes/`） |
+| [当前版本发布说明 v2.4.9](docs/release-notes/v2.4.9.md) | 最近一次正式版的全量依赖升级与 HTTP 客户端迁移（ureq 3）明细（更多版本见 `docs/release-notes/`） |
 | [维护规范 `AGENTS.md`](AGENTS.md) | 版本联动、样式缓存版本戳、署名保护、脱敏流程与 Rust/Tokio 后端不变量 |
 | [第三方声明 `THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) | 角色素材权利归属与逐文件指纹、Rust/Node 依赖许可证审计清单 |
 
@@ -146,7 +146,7 @@
 
 两个包内嵌的后端逐字节相同：同一份 Rust 后端 `/usr/bin/mt5700d`，以及相同的 `/etc/init.d/mt5700d`、`/etc/uci-defaults/mt5700d`、hotplug 脚本、`/usr/share/rpcd/ucode/mt5700.uc` 与 `/etc/config/mt5700d`。**请只安装其中一个主包**（配各自的简体中文语言包）；两个都装会文件冲突，卸载其中一个也会带走共享的后端文件。
 
-当前 v2.4.8 预编译包来自 [上游 v2.4.8 Release](https://github.com/LianXia233/luci-app-mt5700/releases/tag/v2.4.8)（含 CNB 上游镜像）；[Fork 自有 Releases](https://github.com/qqzwqq/luci-app-mt5700/releases) 用于查看本仓库已发布版本。下载与架构匹配的安装包后，建议先按 `SHA256SUMS` 校验：
+当前 v2.4.9 预编译包来自 [上游 v2.4.9 Release](https://github.com/LianXia233/luci-app-mt5700/releases/tag/v2.4.9)（含 CNB 上游镜像）；[Fork 自有 Releases](https://github.com/qqzwqq/luci-app-mt5700/releases) 用于查看本仓库已发布版本。下载与架构匹配的安装包后，建议先按 `SHA256SUMS` 校验：
 
 ```sh
 # 下载主包、语言包与 SHA256SUMS 到同一目录后
