@@ -17,11 +17,11 @@
 ---
 
 > [!TIP]
-> **最新正式版：[v2.4.8](https://github.com/LianXia233/luci-app-mt5700/releases/tag/v2.4.9)（2027-01-01）**
+> **最新正式版：[v2.4.9](https://github.com/LianXia233/luci-app-mt5700/releases/tag/v2.4.9)（2027-01-02）**
 >
-> **全量依赖升级与 HTTP 客户端迁移（ureq 3）**：Rust 后端依赖全部升级到最新 —— `ureq 2 → 3.6.1`（全局单例 Agent：连接池 + keep-alive、10s 全局超时，QQ 扫码轮询不再反复 TLS 握手；TLS 走 ring provider，维持纯 Rust 无 C/cmake 约束）、`tokio-tungstenite 0.30`、`aes-gcm 0.11`，`cargo update` 范围升级 64 包；`ubus` / `netlink-sys` 按既有策略保持精确锁定。WS 协议版本 `protocol` 保持 `1`，RPC 接口不变，不涉及模组射频写逻辑变更。
+> **状态页飞行模式与通知双端体验优化**：完整识别 `CFUN=0/4` 飞行模式与无模组状态并统一射频关闭占位；首轮 CFUN 预探针 + 同步门控杜绝飞行模式射频预取拖慢首屏；Rust 后端无模组快速失败与前端离线状态机；网络状态药丸与顶部徽标动态化；toast 与悬浮提示条重构为浅色/暗色毛玻璃卡片堆栈（PC 右上/让位底部居中、移动端底部安全区避让与限高滚动），零布局位移。WS 协议版本 `protocol` 保持 `1`，不涉及模组射频写逻辑与 IMEI 改动。
 >
-> [下载安装包（标准 / Deck 双前端）](https://github.com/LianXia233/luci-app-mt5700/releases/tag/v2.4.9) · [阅读详细发布说明](docs/release-notes/v2.4.8.md) · [跳转至 v2.4.8 完整变更](#v2-4-8)
+> [下载安装包（标准 / Deck 双前端）](https://github.com/LianXia233/luci-app-mt5700/releases/tag/v2.4.9) · [阅读详细发布说明](docs/release-notes/v2.4.9.md) · [跳转至 v2.4.9 完整变更](#v2-4-9)
 
 ## 🧹 Fork 品牌与文档展示清理（2027-01-02）
 
